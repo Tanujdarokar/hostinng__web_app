@@ -1,93 +1,61 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-test.describe('AppSphere Netflix-Style Portfolio E2E Tests', () => {
+test.describe('AppSphere Developer Portfolio E2E Tests', () => {
 
   test.beforeEach(async ({ page }) => {
-    // Navigate to local server or static html index
     await page.goto('http://localhost:8080/index.html');
-    // Dismiss intro splash if visible
-    const splashSkip = page.locator('#splash-skip-btn');
-    if (await splashSkip.isVisible()) {
-      await splashSkip.click();
-    }
   });
 
-  test('Navbar renders brand logo and sticky scroll state', async ({ page }) => {
-    await expect(page.locator('.brand-title')).toContainText('AppSphere');
-    await expect(page.locator('.btn-netflix-red')).toBeVisible();
-
-    // Scroll down and verify navbar gets .scrolled class
-    await page.evaluate(() => window.scrollTo(0, 200));
-    await expect(page.locator('#site-header')).toHaveClass(/scrolled/);
+  test('Navbar renders brand logo and navigation links', async ({ page }) => {
+    await expect(page.locator('.brand-name')).toContainText('AppSphere');
+    await expect(page.locator('#site-header')).toBeVisible();
+    await expect(page.locator('.nav-links')).toBeVisible();
   });
 
-  test('Billboard hero carousel auto-rotates and displays featured apps', async ({ page }) => {
-    await expect(page.locator('#hero-title')).toBeVisible();
-    await expect(page.locator('#hero-play-btn')).toBeVisible();
-    await expect(page.locator('#hero-info-btn')).toBeVisible();
+  test('Hero section renders headline and CTA buttons', async ({ page }) => {
+    await expect(page.locator('.hero-headline')).toBeVisible();
+    await expect(page.locator('.hero-buttons')).toBeVisible();
   });
 
-  test('Top 10 ranked row renders cards with giant rank numbers', async ({ page }) => {
-    const rankNumbers = page.locator('.rank-number');
-    await expect(rankNumbers.first()).toContainText('1');
-    await expect(rankNumbers.nth(1)).toContainText('2');
+  test('Horizontal project rows render project cards', async ({ page }) => {
+    const projectCards = page.locator('.project-card');
+    await expect(projectCards.first()).toBeVisible();
   });
 
-  test('Category rows render app poster cards', async ({ page }) => {
-    const posterCards = page.locator('.poster-card');
-    await expect(posterCards.first()).toBeVisible();
+  test('Category filter tabs update active selection', async ({ page }) => {
+    const aiTab = page.locator('.tab-pill[data-category="AI"]');
+    await aiTab.click();
+    await expect(aiTab).toHaveClass(/active/);
   });
 
-  test('Adding an app to My List dynamically displays My List row', async ({ page }) => {
-    const firstCard = page.locator('.poster-card').first();
-    await firstCard.hover();
-    const mylistBtn = firstCard.locator('.btn-mylist');
-    await mylistBtn.click();
-
-    // Verify My List section becomes visible
-    const mylistSection = page.locator('#mylist-section');
-    await expect(mylistSection).toBeVisible();
-  });
-
-  test('Opening app detail modal displays full specs and "More Like This" grid', async ({ page }) => {
-    const firstCard = page.locator('.poster-card').first();
+  test('Opening project preview modal displays details and closes on Escape', async ({ page }) => {
+    const firstCard = page.locator('.project-card').first();
     await firstCard.click();
 
     const modal = page.locator('#app-detail-modal');
     await expect(modal).toBeVisible();
-    await expect(page.locator('#modal-app-name')).not.toBeEmpty();
-    await expect(page.locator('#related-apps-grid')).toBeVisible();
+    await expect(page.locator('#modal-app-title')).not.toBeEmpty();
 
-    // Close modal with Escape key
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
   });
 
-  test('Search filtering dynamically updates category rows', async ({ page }) => {
-    // Open search bar via shortcut Ctrl+K
-    await page.keyboard.press('Control+k');
-    const searchInput = page.locator('#nav-search-input');
-    await expect(searchInput).toBeFocused();
-
-    await searchInput.fill('AI Study');
-    await expect(page.locator('#results-count-text')).toContainText('AI Study');
+  test('Live search filtering updates project view', async ({ page }) => {
+    const searchInput = page.locator('#app-search-input');
+    await searchInput.fill('Talent');
+    await expect(page.locator('.project-card').first()).toBeVisible();
   });
 
-  test('Theme switcher toggles light/dark mode and persists state', async ({ page }) => {
-    const themeToggle = page.locator('#theme-toggle');
-    await themeToggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-
-    await themeToggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  test('Tech stack bento grid section renders skills', async ({ page }) => {
+    const skillsSection = page.locator('#skills-section');
+    await expect(skillsSection).toBeVisible();
+    await expect(page.locator('.bento-card').first()).toBeVisible();
   });
 
-  test('FAQ Accordion toggles answer panels', async ({ page }) => {
-    const firstQuestion = page.locator('.faq-question-btn').first();
-    await firstQuestion.click();
-
-    const firstAnswer = page.locator('.faq-item').first();
-    await expect(firstAnswer).toHaveClass(/active/);
+  test('About panel renders bio and social links', async ({ page }) => {
+    const aboutSection = page.locator('#about-section');
+    await expect(aboutSection).toBeVisible();
+    await expect(page.locator('a[href="mailto:tanujdarokar@gmail.com"]')).toBeVisible();
   });
 });
