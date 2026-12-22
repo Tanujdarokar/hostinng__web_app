@@ -1,0 +1,17 @@
+{
+  "name": "appsphere-portfolio",
+  "version": "1.0.0",
+  "description": "AppSphere Portfolio & Automated CI Testing Environment",
+  "private": true,
+  "scripts": {
+    "test": "npx playwright test tests/e2e.spec.js",
+    "test:a11y": "node tests/accessibility.js",
+    "audit:lhci": "npx lhci autorun"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.8.5",
+    "@lhci/cli": "^0.13.0",
+    "@playwright/test": "^1.43.1",
+    "http-server": "^14.1.1"
+  }
+}
